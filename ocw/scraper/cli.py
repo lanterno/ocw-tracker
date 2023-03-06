@@ -11,6 +11,7 @@ import argparse
 
 from datetime import datetime
 
+from ocw.scraper.messaging import messaging_connection
 from ocw.scraper.scraper import check_latest_courses
 
 logging.basicConfig(level=logging.DEBUG, handlers=[logging.StreamHandler()])
@@ -31,4 +32,7 @@ def main():
     parser = argparse.ArgumentParser(description="")
     parser.set_defaults(handler=pull_latest_courses)
     namespace = parser.parse_args()
+
+    messaging_connection.connect()
     namespace.handler()
+    messaging_connection.disconnect()

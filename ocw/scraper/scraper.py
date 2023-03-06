@@ -1,11 +1,13 @@
 import http
 
 import requests
+import pika
 import json
 import logging
 
 from pathlib import Path
 
+from ocw.scraper.messaging import messaging_connection
 
 logging.basicConfig(level=logging.DEBUG, handlers=[logging.StreamHandler()])
 logger = logging.getLogger(__name__)
@@ -36,4 +38,5 @@ def check_latest_courses():
     for course in courses:
         course_data = course["_source"]
         logger.info(f"Course Number: {course_data['coursenum']}")
-        # send to message broker
+        messaging_connection.send_message(course_data)
+

@@ -19,3 +19,6 @@ services:
     command: python -m ocw.scraper
     labels:
       - "net.reddec.scheduler.cron=* * * * *"
+
+  rabbitmq:
+    image: 'rabbitmq:latest'
