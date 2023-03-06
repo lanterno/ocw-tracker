@@ -1,0 +1,15 @@
+[tool.poetry]
+name = "ocw"
+version = "0.1.0"
+description = "Pulls New courses from OCW and saves it into DB to be searchable later."
+authors = ["Ahmed Strange <me@rancho.me>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+fastapi = "^0.92.0"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
