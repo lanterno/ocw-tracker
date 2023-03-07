@@ -5,8 +5,12 @@ two main functions:
 - sending a message
 """
 import json
+import logging
 
 import pika
+
+# otherwise pika prints too much information
+logging.getLogger("pika").setLevel(logging.WARNING)
 
 
 class MessagingConnection:
