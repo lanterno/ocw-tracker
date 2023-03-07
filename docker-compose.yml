@@ -1,24 +1,52 @@
 version: "3.9"
 
 services:
+  postgres:
+    image: postgres:latest
+    container_name: ocw_postgres
+    volumes:
+      - ocw_local_postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=ocw
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+
+
   scheduler:
     image: ghcr.io/reddec/compose-scheduler:1.0.0
     restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - rabbitmq
 
   scraper:
     image: scraper:latest
     build:
       context: .
       dockerfile: Dockerfile
-    environment:
-      PORT: 80
     volumes:
       - ./ocw:/src/ocw
     command: python -m ocw.scraper
     labels:
       - "net.reddec.scheduler.cron=* * * * *"
+    depends_on:
+      - rabbitmq
+
+  parser:
+    image: parser:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./ocw:/src/ocw
+    command: python -m ocw.parser
+    depends_on:
+      - postgres
 
   rabbitmq:
     image: 'rabbitmq:latest'
+volumes:
+  ocw_local_postgres_data: {}
