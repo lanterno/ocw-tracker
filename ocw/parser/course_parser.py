@@ -55,7 +55,6 @@ def parse_course(session, course_data: dict):
     topics = [parse_topic(session, topic) for topic in topics]
     course = _parse_course(session, instructors, topics, course_data)
 
-    instructors_repo = Repository(session=session, model=InstructorModel)
     courses_repo = Repository(session=session, model=CourseModel)
     print(f"Saved/updated course with ID: {course.id}")
     print(f"Number of Courses now: {courses_repo.query().count()}")
