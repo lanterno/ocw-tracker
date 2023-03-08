@@ -8,14 +8,11 @@ logger = logging.getLogger(__name__)
 def parse_instructor(session, instructor):
     title = instructor.split(" ")[0]
     last_name = instructor.split(" ")[-1]
-
-    instructor.removeprefix(title + " ")
-    instructor.removesuffix(" " + last_name)
-    first_name = instructor
+    first_name = instructor.removeprefix(title).removesuffix(last_name).rstrip().lstrip()
 
     instructors_repo = Repository(session=session, model=InstructorModel)
     return instructors_repo.get_or_create(
-        title=title,
+        title=title.replace(".", ""),
         first_name=first_name,
         last_name=last_name
     )
@@ -41,6 +38,8 @@ def _parse_course(session, instructors, topics, course_data):
         # We assume that all courses only have one possible level
         level=course_data["runs"][0]["level"][0],
         description=course_data["runs"][0]["short_description"],
+        instructors=instructors,
+        topics=topics
     )
 
 
@@ -56,7 +55,6 @@ def parse_course(session, course_data: dict):
     topics = [parse_topic(session, topic) for topic in topics]
     course = _parse_course(session, instructors, topics, course_data)
 
-    instructors_repo = Repository(session=session, model=InstructorModel)
     courses_repo = Repository(session=session, model=CourseModel)
     print(f"Saved/updated course with ID: {course.id}")
     print(f"Number of Courses now: {courses_repo.query().count()}")

@@ -26,10 +26,8 @@ def handle_message(ch, method, properties, body):
     logger.info("We got a new message")
     try:
         parse_course(session, course_data)
-        logger.info("[handle message] end of try in function")
     except Exception:
         logger.exception(f"Failed to parse course data -> {course_data}")
-    logger.info("[handle message] end of function")
 
 
 def message_listener():

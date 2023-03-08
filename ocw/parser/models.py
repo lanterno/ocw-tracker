@@ -71,18 +71,18 @@ class Repository:
     def __init__(self, session: Session, model: Type[Base]):
         self.session = session
         self.model = model
+        self.query_ = self.session.query(self.model)
 
     def query(self, skip=0, limit=100, **filters):
-        query = self.session.query(self.model)
-        if filters:
-            query = query.filter_by(**filters)
+        filters = filters or {}
+        query = self.query_.filter_by(**filters)
         return query.offset(skip).limit(limit)
 
     def all(self):
         return self.query().all()
 
     def get(self, **filters):
-        return self.session.query(self.model).filter_by(**filters).one_or_none()
+        return self.query_.filter_by(**filters).one_or_none()
 
     def create(self, **data):
         instance = self.model(**data)
@@ -92,8 +92,6 @@ class Repository:
         return instance
 
     def get_or_create(self, **data):
-        instance = self.session.query(self.model).filter_by(**data).one_or_none()
-        if instance:
+        if instance := self.query_.filter_by(**data).one_or_none():
             return instance
-
         return self.create(**data)
