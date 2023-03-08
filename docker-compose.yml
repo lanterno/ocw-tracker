@@ -35,6 +35,19 @@ services:
     depends_on:
       - rabbitmq
 
+  api:
+    image: api:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./ocw:/src/ocw
+    ports:
+      - '8000:8000'
+    command: uvicorn ocw.api.app:app --host 0.0.0.0 --reload
+    depends_on:
+      - postgres
+
   parser:
     image: parser:latest
     build:

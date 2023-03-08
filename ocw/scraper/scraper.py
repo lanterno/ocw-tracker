@@ -37,6 +37,6 @@ def check_latest_courses():
 
     for course in courses:
         course_data = course["_source"]
-        logger.info(f"Course Number: {course_data['coursenum']}")
+        logger.info(f"Sending Course with Number: {course_data['coursenum']}")
         messaging_connection.send_message(course_data)
 

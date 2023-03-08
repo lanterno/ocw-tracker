@@ -14,7 +14,7 @@ from datetime import datetime
 from ocw.scraper.messaging import messaging_connection
 from ocw.scraper.scraper import check_latest_courses
 
-logging.basicConfig(level=logging.DEBUG, handlers=[logging.StreamHandler()])
+logging.basicConfig(level=logging.INFO, handlers=[logging.StreamHandler()])
 logger = logging.getLogger(__name__)
 
 
