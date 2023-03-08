@@ -38,6 +38,8 @@ def _parse_course(session, instructors, topics, course_data):
         # We assume that all courses only have one possible level
         level=course_data["runs"][0]["level"][0],
         description=course_data["runs"][0]["short_description"],
+        instructors=instructors,
+        topics=topics
     )
 
 
