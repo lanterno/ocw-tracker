@@ -25,6 +25,7 @@ class Topic:
 
 @strawberry.type
 class Course:
+    id: int
     title: str
     course_number: str
     academic_term: str
@@ -34,42 +35,29 @@ class Course:
 
     @strawberry.field()
     def instructors(self) -> List[Instructor]:
-        instructors_repo = Repository(session=db_session, model=InstructorModel)
-        instructors = []
-        for instructor in instructors_repo.query().all():
-            instructors.append(
-                Instructor(**instructor.to_dict(exclude_id=True))
-            )
-
-        return instructors
+        instructors_repo = Repository(db_session, InstructorModel)
+        instructors = instructors_repo.query_.filter(InstructorModel.courses.any(id=self.id))
+        return [Instructor(**instructor.to_dict(exclude_id=True)) for instructor in instructors]
 
     @strawberry.field()
     def topics(self) -> List[Topic]:
-        topics_repo = Repository(session=db_session, model=TopicModel)
-        topics = []
-        for topic in topics_repo.query().all():
-            topics.append(
-                Topic(**topic.to_dict(exclude_id=True))
-            )
-
-        return topics
+        topics_repo = Repository(db_session, TopicModel)
+        topics = topics_repo.query_.filter(TopicModel.courses.any(id=self.id))
+        return [Topic(**topic.to_dict(exclude_id=True)) for topic in topics]
 
 
 @strawberry.type
 class Query:
     @strawberry.field()
-    def courses(self, level: Optional[str] = None) -> List[Course]:
+    def courses(self, level: Optional[str] = None, topic_name: Optional[str] = None) -> List[Course]:
         courses_repo = Repository(session=db_session, model=CourseModel)
-        courses = []
-        filters = {}
+        query = courses_repo.query_
         if level:
-            filters["level"] = level
-        for course in courses_repo.query(**filters).all():
-            courses.append(
-                Course(**course.to_dict(exclude_id=True))
-            )
+            query = query.filter_by(level=level)
+        if topic_name:
+            query = query.filter(CourseModel.topics.any(name=topic_name))
 
-        return courses
+        return [Course(**course.to_dict()) for course in query.all()]
 
 
 schema = strawberry.Schema(Query)
