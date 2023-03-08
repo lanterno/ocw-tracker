@@ -8,14 +8,11 @@ logger = logging.getLogger(__name__)
 def parse_instructor(session, instructor):
     title = instructor.split(" ")[0]
     last_name = instructor.split(" ")[-1]
-
-    instructor.removeprefix(title + " ")
-    instructor.removesuffix(" " + last_name)
-    first_name = instructor
+    first_name = instructor.removeprefix(title).removesuffix(last_name).rstrip().lstrip()
 
     instructors_repo = Repository(session=session, model=InstructorModel)
     return instructors_repo.get_or_create(
-        title=title,
+        title=title.replace(".", ""),
         first_name=first_name,
         last_name=last_name
     )
