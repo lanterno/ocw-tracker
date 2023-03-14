@@ -16,18 +16,20 @@ As you can see in the graph, there's three main components, one message bus, and
 
 ### Scraper
 Based on a cron schedule -e.g. midnight- a new job is run to scrap OCW.mit.edu, and check for new courses.  
-For each new course, a new message is published on the message bus containing course data.
+For each new course, a new message is published on the message bus containing course data.  
+more details [document](./docs/scraper.md)  
 
 ### Parsers
 These are workers that listen on the message bus for new messages.  
 For each new message, they attempt to parse the content into a structured form.
 
-The result is then stored in a SQL database.
+The result is then stored in a SQL database.    
+more details [document](./docs/parser.md)
 
 ### Course API
 The user interface; a restful API queryable by the user, and provides a basic direct interface
 into the database. This component is mainly a search engine on the database.
-
+more details [document](./docs/api.md)
 
 # RoadMap
 - Improve the database layer abstraction

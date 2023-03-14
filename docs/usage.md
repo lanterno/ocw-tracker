@@ -16,7 +16,7 @@ to test out the setup, open this url in your browser `http://localhost:8000/grap
 On this url, you should find a GraphQL UI where you can test the API.
 
 A good test example:
-```
+```graphql
 {
   courses(level: "Graduate", topicName: "Engineering") {
     title,
