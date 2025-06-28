@@ -3,8 +3,9 @@ This module uses python's builtin package argparse to implement
  a CLI command for running the scraper
 
 How to run:
-$    python -m ocw.parser
+$    python -m services.parser
 """
+
 import json
 import logging
 import argparse
@@ -12,8 +13,8 @@ import time
 
 import pika
 
-from ocw.parser.course_parser import parse_course
-from ocw.parser.database import get_db_session
+from services.parser.course_parser import parse_course
+from services.parser.database import get_db_session
 
 logging.basicConfig(level=logging.INFO, handlers=[logging.StreamHandler()])
 logger = logging.getLogger(__name__)
@@ -35,11 +36,12 @@ def message_listener():
     # ToDo: add fancy retry mechanism
     logger.info("Waiting 10 seconds before initialization connection to RabbitMQ")
     time.sleep(10)
-    connection = pika.BlockingConnection(pika.ConnectionParameters('rabbitmq'))
+    connection = pika.BlockingConnection(pika.ConnectionParameters("rabbitmq"))
     channel = connection.channel()
-    channel.queue_declare(queue='courses')
+    channel.queue_declare(queue="courses")
     channel.basic_consume(
-        queue='courses', auto_ack=True, on_message_callback=handle_message)
+        queue="courses", auto_ack=True, on_message_callback=handle_message
+    )
     channel.start_consuming()
 
 

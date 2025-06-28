@@ -6,7 +6,7 @@ import logging
 
 from pathlib import Path
 
-from ocw.scraper.messaging import messaging_connection
+from services.scraper.messaging import messaging_connection
 
 logging.basicConfig(level=logging.DEBUG, handlers=[logging.StreamHandler()])
 logger = logging.getLogger(__name__)

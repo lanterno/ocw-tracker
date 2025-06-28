@@ -15,6 +15,6 @@ FROM python AS runtime
 COPY --from=deps_builder /deps/.venv /deps/.venv
 
 WORKDIR /src
-COPY ocw/ ./ocw
+COPY services/ ./services
 ENV PATH="/deps/.venv/bin:$PATH"
 EXPOSE $PORT

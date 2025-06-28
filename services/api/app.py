@@ -5,8 +5,8 @@ import strawberry
 from fastapi import FastAPI
 from strawberry.fastapi import GraphQLRouter
 
-from ocw.parser.database import get_db_session
-from ocw.parser.models import Repository, CourseModel, InstructorModel, TopicModel
+from services.parser.database import get_db_session
+from services.parser.models import Repository, CourseModel, InstructorModel, TopicModel
 
 db_session = get_db_session()
 
