@@ -1,11 +1,13 @@
-version: "3.9"
-
 services:
+
+  rabbitmq:
+    image: 'rabbitmq:latest'
+
   postgres:
     image: postgres:latest
     container_name: ocw_postgres
     volumes:
-      - ocw_local_postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
     environment:
       - POSTGRES_HOST=postgres
       - POSTGRES_PORT=5432
@@ -15,7 +17,7 @@ services:
 
 
   scheduler:
-    image: ghcr.io/reddec/compose-scheduler:1.0.0
+    image: ghcr.io/reddec/compose-scheduler:1.1.0
     restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
@@ -59,7 +61,5 @@ services:
     depends_on:
       - postgres
 
-  rabbitmq:
-    image: 'rabbitmq:latest'
 volumes:
-  ocw_local_postgres_data: {}
+  postgres_data: {}

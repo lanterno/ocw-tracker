@@ -1,7 +1,7 @@
-FROM python:3.11-slim as python
+FROM python:3.11-slim AS python
 ENV PYTHONUNBUFFERED=true
 
-FROM python as deps_builder
+FROM python AS deps_builder
 WORKDIR /deps
 ENV POETRY_VIRTUALENVS_IN_PROJECT=true
 ENV POETRY_HOME=/opt/poetry
@@ -11,7 +11,7 @@ COPY . ./
 RUN poetry install --no-interaction --no-ansi -vvv
 
 
-FROM python as runtime
+FROM python AS runtime
 COPY --from=deps_builder /deps/.venv /deps/.venv
 
 WORKDIR /src
