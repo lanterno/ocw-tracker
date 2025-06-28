@@ -1,6 +1,6 @@
 {
     "from": 0,
-    "size": 10,
+    "size": 10000,
     "sort": [
         {
             "runs.best_start_date": {
