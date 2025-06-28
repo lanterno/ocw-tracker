@@ -1,7 +1,6 @@
 import http
 
 import requests
-import pika
 import json
 import logging
 
@@ -23,10 +22,7 @@ def check_latest_courses():
     """
     with open(f"{CURRENT_DIR}/course_query.json") as f:
         query = json.loads(f.read())
-    response = requests.post(
-        "https://open.mit.edu/api/v0/search/",
-        json=query
-    )
+    response = requests.post("https://open.mit.edu/api/v0/search/", json=query)
 
     if response.status_code != http.HTTPStatus.OK:
         logger.error("[Scraper] API call to OCW failed!")
@@ -39,4 +35,3 @@ def check_latest_courses():
         course_data = course["_source"]
         logger.info(f"Sending Course with Number: {course_data['coursenum']}")
         messaging_connection.send_message(course_data)
-

@@ -28,16 +28,26 @@ class Course:
     id: int
     title: str
     course_number: str
+    image_src: str
     academic_term: str
     academic_year: str
     level: str
     description: str
 
     @strawberry.field()
+    def image_url(self) -> str:
+        return f"https://ocw.mit.edu{self.image_src}"
+
+    @strawberry.field()
     def instructors(self) -> List[Instructor]:
         instructors_repo = Repository(db_session, InstructorModel)
-        instructors = instructors_repo.query_.filter(InstructorModel.courses.any(id=self.id))
-        return [Instructor(**instructor.to_dict(exclude_id=True)) for instructor in instructors]
+        instructors = instructors_repo.query_.filter(
+            InstructorModel.courses.any(id=self.id)
+        )
+        return [
+            Instructor(**instructor.to_dict(exclude_id=True))
+            for instructor in instructors
+        ]
 
     @strawberry.field()
     def topics(self) -> List[Topic]:
@@ -49,7 +59,9 @@ class Course:
 @strawberry.type
 class Query:
     @strawberry.field()
-    def courses(self, level: Optional[str] = None, topic_name: Optional[str] = None) -> List[Course]:
+    def courses(
+        self, level: Optional[str] = None, topic_name: Optional[str] = None
+    ) -> List[Course]:
         courses_repo = Repository(session=db_session, model=CourseModel)
         query = courses_repo.query_
         if level:

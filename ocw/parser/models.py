@@ -53,12 +53,15 @@ class CourseModel(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[Optional[str]] = mapped_column(String(150))
+    url: Mapped[Optional[str]] = mapped_column(String(300))
     course_number: Mapped[Optional[str]] = mapped_column(String(150))
     academic_term: Mapped[Optional[str]] = mapped_column(String(150))
     academic_year: Mapped[Optional[str]] = mapped_column(String(150))
     level: Mapped[Optional[str]] = mapped_column(String(150))
     description: Mapped[Optional[str]] = mapped_column(String(150))
-
+    image_src: Mapped[Optional[str]] = mapped_column(String(300))
+    start_date: Mapped[Optional[str]] = mapped_column(String(90))
+    end_date: Mapped[Optional[str]] = mapped_column(String(90))
     instructors: Mapped[List["InstructorModel"]] = relationship(
         secondary=CourseInstructorM2M, back_populates="courses"
     )
