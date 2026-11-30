@@ -1,0 +1,14 @@
+node_modules
+dist
+lib
+lib-types
+server
+tmp
+.nx
+.cache
+.mf
+.rollup.cache
+tsconfig.tsbuildinfo
+.vscode
+.idea
+*.log

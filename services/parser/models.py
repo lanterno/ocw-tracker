@@ -1,6 +1,6 @@
 from typing import Type, Optional, List
 
-from sqlalchemy import Column, String, Table
+from sqlalchemy import Column, String, Table, Text
 from sqlalchemy.orm import Session
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped
@@ -52,13 +52,15 @@ class CourseModel(Base):
     __tablename__ = "courses"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    title: Mapped[Optional[str]] = mapped_column(String(150))
+    title: Mapped[Optional[str]] = mapped_column(String(300))
     url: Mapped[Optional[str]] = mapped_column(String(300))
     course_number: Mapped[Optional[str]] = mapped_column(String(150))
     academic_term: Mapped[Optional[str]] = mapped_column(String(150))
     academic_year: Mapped[Optional[str]] = mapped_column(String(150))
     level: Mapped[Optional[str]] = mapped_column(String(150))
-    description: Mapped[Optional[str]] = mapped_column(String(150))
+    # Text: OCW descriptions run to thousands of characters; String(150)
+    # refused nearly every course, so the catalogue never filled.
+    description: Mapped[Optional[str]] = mapped_column(Text)
     image_src: Mapped[Optional[str]] = mapped_column(String(300))
     start_date: Mapped[Optional[str]] = mapped_column(String(90))
     end_date: Mapped[Optional[str]] = mapped_column(String(90))

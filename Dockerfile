@@ -1,20 +1,26 @@
-FROM python:3.11-slim AS python
+# syntax = docker/dockerfile:latest
+
+FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim AS base
+
 ENV PYTHONUNBUFFERED=true
+LABEL org.opencontainers.image.source="https://github.com/lanterno/classophile"
+LABEL authors="ahmed.elghareeb@proton.com"
 
-FROM python AS deps_builder
+# Create non-root user for improved security
+# Reference: https://docs.docker.com/engine/security/security/#user-namespaces
+RUN groupadd -r sensei && useradd -r -g sensei sensei
+
 WORKDIR /deps
-ENV POETRY_VIRTUALENVS_IN_PROJECT=true
-ENV POETRY_HOME=/opt/poetry
-ENV PATH="$POETRY_HOME/bin:$PATH"
-RUN python -c 'from urllib.request import urlopen; print(urlopen("https://install.python-poetry.org").read().decode())' | python -
-COPY . ./
-RUN poetry install --no-interaction --no-ansi -vvv
 
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked
 
-FROM python AS runtime
-COPY --from=deps_builder /deps/.venv /deps/.venv
-
-WORKDIR /src
-COPY services/ ./services
 ENV PATH="/deps/.venv/bin:$PATH"
+
+FROM base AS final
+USER sensei
+WORKDIR /src
+
+COPY --chown=sensei:sensei services ./services
+
 EXPOSE $PORT

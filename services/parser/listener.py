@@ -28,6 +28,9 @@ def handle_message(ch, method, properties, body):
     try:
         parse_course(session, course_data)
     except Exception:
+        # Without the rollback one failed insert left the shared session in
+        # PendingRollbackError and every later course failed with it.
+        session.rollback()
         logger.exception(f"Failed to parse course data -> {course_data}")
 
 
@@ -38,7 +41,8 @@ def message_listener():
     time.sleep(10)
     connection = pika.BlockingConnection(pika.ConnectionParameters("rabbitmq"))
     channel = connection.channel()
-    channel.queue_declare(queue="courses")
+    # durable, because RabbitMQ 4 refuses transient non-exclusive queues
+    channel.queue_declare(queue="courses", durable=True)
     channel.basic_consume(
         queue="courses", auto_ack=True, on_message_callback=handle_message
     )

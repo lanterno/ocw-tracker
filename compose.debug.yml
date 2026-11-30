@@ -1,0 +1,27 @@
+# Opt-in overlay that publishes the stack's internals to the host.
+#
+# Not loaded by default -- compose.yml deliberately publishes only the UI.
+# Use `just debug`, or:
+#   docker compose -f compose.yml -f compose.debug.yml up
+#
+# Host ports stay in a 303x block rather than the conventional 8000/5432, which
+# are exactly the ones another local stack is likely to hold. They deliberately
+# sit outside the 600x range the UI now uses: these are loopback-only and only
+# exist while `just debug` runs, so they stay clear of the ports the always-on
+# services share.
+
+services:
+
+  # Bound to 127.0.0.1 rather than the short '3031:8000' form, which would
+  # listen on 0.0.0.0 and put an unauthenticated GraphQL playground and a
+  # superuser postgres on the LAN.
+
+  api:
+    ports:
+      # GraphQL playground -> http://localhost:3031/graph
+      - '127.0.0.1:3031:8000'
+
+  postgres:
+    ports:
+      # psql --host 127.0.0.1 --port 3032 --username postgres --dbname classophile
+      - '127.0.0.1:3032:5432'

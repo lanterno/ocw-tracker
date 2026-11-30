@@ -1,7 +1,9 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
-SQLALCHEMY_DATABASE_URL = "postgresql+psycopg://postgres:postgres@postgres:5432/ocw"
+SQLALCHEMY_DATABASE_URL = (
+    "postgresql+psycopg://postgres:postgres@postgres:5432/classophile"
+)
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL,
     pool_pre_ping=True,

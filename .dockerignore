@@ -1,0 +1,25 @@
+# Build context for the python services image (see Dockerfile).
+# It only needs pyproject.toml, uv.lock and services/ -- minus the UI, which
+# has its own image and drags ~400MB of node_modules along.
+
+.git
+.gitignore
+.idea
+.vscode
+
+services/ui
+
+__pycache__
+*.py[cod]
+.venv
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+docs
+README.md
+Makefile
+justfile
+compose.yml
+compose.debug.yml
+poetry.lock

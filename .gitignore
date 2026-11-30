@@ -153,3 +153,9 @@ dmypy.json
 cython_debug/
 
 .idea/
+
+# Scraped data dumps
+data/
+
+# crash dumps from the dev server
+core.*

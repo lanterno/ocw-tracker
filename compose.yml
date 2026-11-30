@@ -1,20 +1,48 @@
+name: classophile
+
+# Only the UI publishes a host port (6001). Everything else talks over the
+# compose network, so this stack can run next to other local projects without
+# fighting over 8000/5432/5672.
+# Need to reach an internal service from the host? `just debug`.
+
 services:
 
+  # Pinned to a major: `latest` moved to 4.x, which refuses the transient
+  # non-exclusive queues this project used to declare.
   rabbitmq:
-    image: 'rabbitmq:latest'
+    image: 'rabbitmq:4'
+    restart: unless-stopped
+    healthcheck:
+      # check_port_connectivity, not ping: ping only proves the Erlang node is
+      # up, which happens seconds before the AMQP listener accepts connections.
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
 
+  # Pinned to a major: `latest` moved to 18, which stores data in a
+  # version-specific subdirectory and rejects a mount on .../data.
   postgres:
-    image: postgres:latest
-    container_name: ocw_postgres
+    image: postgres:18
+    restart: unless-stopped
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
     environment:
       - POSTGRES_HOST=postgres
       - POSTGRES_PORT=5432
-      - POSTGRES_DB=ocw
+      - POSTGRES_DB=classophile
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
-
+    healthcheck:
+      # -h 127.0.0.1 probes TCP, not the unix socket: during first-boot initdb
+      # the temporary server answers on the socket with TCP still disabled, so a
+      # socket probe reports healthy before the real server exists.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d classophile"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
 
   scheduler:
     image: ghcr.io/reddec/compose-scheduler:1.1.0
@@ -22,10 +50,14 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     depends_on:
-      - rabbitmq
+      # It enumerates containers once at startup and never watches for new
+      # ones, so it has to come up after the container it schedules -- not
+      # merely after rabbitmq, which would let the two race.
+      scraper:
+        condition: service_started
 
   scraper:
-    image: scraper:latest
+    image: classophile-scraper:latest
     build:
       context: .
       dockerfile: Dockerfile
@@ -33,33 +65,52 @@ services:
       - ./services:/src/services
     command: python -m services.scraper
     labels:
-      - "net.reddec.scheduler.cron=* * * * *"
+      - "net.reddec.scheduler.cron=*/10 * * * *"
     depends_on:
-      - rabbitmq
+      rabbitmq:
+        condition: service_healthy
 
   api:
-    image: api:latest
+    image: classophile-api:latest
     build:
       context: .
       dockerfile: Dockerfile
     volumes:
       - ./services:/src/services
-    ports:
-      - '8000:8000'
     command: uvicorn services.api.app:app --host 0.0.0.0 --reload
+    restart: unless-stopped
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
 
   parser:
-    image: parser:latest
+    image: classophile-parser:latest
     build:
       context: .
       dockerfile: Dockerfile
     volumes:
       - ./services:/src/services
     command: python -m services.parser
+    restart: unless-stopped
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  ui:
+    image: classophile-ui:latest
+    build:
+      context: ./services/ui
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - '6001:6001'
+    volumes:
+      - ./services/ui:/app
+      # Anonymous volume so the bind mount above doesn't hide the node_modules
+      # that were installed into the image.
+      - /app/node_modules
 
 volumes:
   postgres_data: {}

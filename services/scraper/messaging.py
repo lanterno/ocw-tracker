@@ -22,7 +22,8 @@ class MessagingConnection:
         # ToDo: replace localhost with an environment variable
         self.connection = pika.BlockingConnection(pika.ConnectionParameters('rabbitmq'))
         channel = self.connection.channel()
-        channel.queue_declare(queue='courses')
+        # durable, because RabbitMQ 4 refuses transient non-exclusive queues
+        channel.queue_declare(queue='courses', durable=True)
         self.channel = channel
 
     def send_message(self, message: dict):

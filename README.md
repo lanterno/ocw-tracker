@@ -1,39 +1,71 @@
-# OCW course tracker
-This project tracks new courses in the MIT OCW platform.  
-It checks for the latest 10 courses across all departments, and stores
-their general information into the Database.  
-We also provide a GraphQL API to query the stored courses, and filter through them.  
-More details on how to use the application follows.
+# Classophile
+
+Classophile tracks free and open online courses and makes them searchable.
+Today it pulls the MIT OpenCourseWare catalogue from the MIT Open Learning
+search API, parses each course into a structured record, and exposes the result
+over a GraphQL API and a web UI.
+
+Where it is going — many more course providers, a filterable dashboard, and
+natural-language search — is in the [roadmap](./docs/roadmap.md).
 
 ## Usage
-to setup and use the project, please refer to this [document](./docs/usage.md).
+`just up` starts the whole local stack and serves the UI on
+`http://localhost:6001` — the only port published to your machine.
+Run `just` on its own to list every shortcut.
+
+For anything more, please refer to this [document](./docs/usage.md).
 
 
 ## Architecture
-![ocw-tracker.png](./docs/ocw-tracker.png)
 
-As you can see in the graph, there's three main components, one message bus, and one DB.
+```mermaid
+flowchart LR
+    OCW[MIT Open Learning API]
+    BROWSER[Browser]
+
+    subgraph stack [compose stack]
+        SCH[scheduler]
+        SCR[scraper]
+        MQ[(RabbitMQ)]
+        PAR[parser]
+        DB[(Postgres)]
+        API[api]
+        UI[ui]
+    end
+
+    SCH -->|cron| SCR
+    OCW --> SCR
+    SCR -->|publish| MQ
+    MQ -->|consume| PAR
+    PAR --> DB
+    DB --> API
+    API --> UI
+    UI --> BROWSER
+```
+
+Four application components (scraper, parser, api, ui), one message bus, one
+database, and a scheduler. Only the UI publishes a host port — 6001.
 
 ### Scraper
-Based on a cron schedule -e.g. midnight- a new job is run to scrap OCW.mit.edu, and check for new courses.  
-For each new course, a new message is published on the message bus containing course data.  
-more details [document](./docs/scraper.md)  
+On a cron schedule a job runs to query the MIT Open Learning catalogue for
+courses. Each course found is published as a message on the message bus.
+more details [document](./docs/scraper.md)
 
-### Parsers
-These are workers that listen on the message bus for new messages.  
-For each new message, they attempt to parse the content into a structured form.
-
-The result is then stored in a SQL database.    
+### Parser
+A worker that listens on the message bus. For each message it parses the
+content into Course, Instructor, and Topic records and stores them in Postgres.
 more details [document](./docs/parser.md)
 
 ### Course API
-The user interface; a restful API queryable by the user, and provides a basic direct interface
-into the database. This component is mainly a search engine on the database.
+A GraphQL API over the stored courses, served at `/graph`. This component is
+mainly a search engine on the database.
 more details [document](./docs/api.md)
 
-# RoadMap
-- Improve the database layer abstraction
-- The parser instances should be spawned only when needed and one container per message
-- Currently, a scraper container is spawned when a `make up` is performed. It should only be spawned 
-    at the correct cron intervals.
-- Improve the GraphQL capabilities
+### UI
+The web front end — a Qwik City app, and the only part of the stack published
+to your machine.
+more details [document](./docs/ui.md)
+
+## Roadmap
+See [docs/roadmap.md](./docs/roadmap.md) for where this is headed: multi-source
+ingestion, a faceted dashboard, and LLM-powered search.

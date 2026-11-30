@@ -45,12 +45,18 @@ export default defineConfig(({ command, mode }): UserConfig => {
     //       }
     //     : undefined,
     server: {
+      // 6001 is the one port the local docker stack publishes to the host.
+      // strictPort so a busy 6001 fails loudly instead of silently drifting.
+      port: 6001,
+      strictPort: true,
       headers: {
         // Don't cache the server response in dev mode
         "Cache-Control": "public, max-age=0",
       },
     },
     preview: {
+      port: 6001,
+      strictPort: true,
       headers: {
         // Do cache the server response in preview (non-adapter production build)
         "Cache-Control": "public, max-age=600",
