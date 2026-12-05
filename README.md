@@ -1,71 +1,71 @@
 # Classophile
 
-Classophile tracks free and open online courses and makes them searchable.
-Today it pulls the MIT OpenCourseWare catalogue from the MIT Open Learning
-search API, parses each course into a structured record, and exposes the result
-over a GraphQL API and a web UI.
+Classophile tracks free and open online courses and makes them searchable. Today it
+pulls the MIT OpenCourseWare catalogue from the MIT Open Learning search API every ten
+minutes, parses each course into a structured record in Postgres, and serves it over a
+GraphQL API. A web UI exists but is still a static mock-up that does not query the API.
 
-Where it is going — many more course providers, a filterable dashboard, and
-natural-language search — is in the [roadmap](./docs/roadmap.md).
+How the pieces fit is in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md). Open work
+(more providers, search, the real dashboard) is in the GitHub issues.
 
-## Usage
-`just up` starts the whole local stack and serves the UI on
-`http://localhost:6001` — the only port published to your machine.
-Run `just` on its own to list every shortcut.
+## Requirements
 
-For anything more, please refer to this [document](./docs/usage.md).
+- Docker with Compose v2
+- [just](https://github.com/casey/just) 1.40 or later
 
+The containers carry their own toolchains. [bun](https://bun.sh) and
+[uv](https://docs.astral.sh/uv/) are only needed for the host-side recipes: the
+`ui-*` group (`just ui-dev`, `just ui-check`, ...), `just sync`, `just repl` and
+`just fetch`.
 
-## Architecture
+## Running it
 
-```mermaid
-flowchart LR
-    OCW[MIT Open Learning API]
-    BROWSER[Browser]
-
-    subgraph stack [compose stack]
-        SCH[scheduler]
-        SCR[scraper]
-        MQ[(RabbitMQ)]
-        PAR[parser]
-        DB[(Postgres)]
-        API[api]
-        UI[ui]
-    end
-
-    SCH -->|cron| SCR
-    OCW --> SCR
-    SCR -->|publish| MQ
-    MQ -->|consume| PAR
-    PAR --> DB
-    DB --> API
-    API --> UI
-    UI --> BROWSER
+```commandline
+$ just up            # build what is stale, run the stack in the foreground
+$ just up-detached   # the same, in the background
+$ just down          # stop and remove the containers, keeping the database
 ```
 
-Four application components (scraper, parser, api, ui), one message bus, one
-database, and a scheduler. Only the UI publishes a host port — 6001.
+The stack publishes exactly one port: the UI on `http://localhost:6001`. Everything
+else stays on the compose network, so it runs beside other local stacks without
+fighting over ports. `just` on its own lists every recipe.
 
-### Scraper
-On a cron schedule a job runs to query the MIT Open Learning catalogue for
-courses. Each course found is published as a message on the message bus.
-more details [document](./docs/scraper.md)
+The scraper runs once when the stack starts and then every ten minutes, so courses
+reach the database within a minute or so of `just up`. `just scrape` runs it once on
+demand. `just health` exits 0 only if every core container is running, the scraper
+finished in the last half hour, and at least one course is stored.
 
-### Parser
-A worker that listens on the message bus. For each message it parses the
-content into Course, Instructor, and Topic records and stores them in Postgres.
-more details [document](./docs/parser.md)
+## Querying the API
 
-### Course API
-A GraphQL API over the stored courses, served at `/graph`. This component is
-mainly a search engine on the database.
-more details [document](./docs/api.md)
+The API is not published by default. Start the stack with the debug overlay instead:
 
-### UI
-The web front end — a Qwik City app, and the only part of the stack published
-to your machine.
-more details [document](./docs/ui.md)
+```commandline
+$ just debug   # the same stack, plus the api on :3031 and postgres on :3032
+```
 
-## Roadmap
-See [docs/roadmap.md](./docs/roadmap.md) for where this is headed: multi-source
-ingestion, a faceted dashboard, and LLM-powered search.
+Both are bound to 127.0.0.1. The GraphQL playground is then at
+`http://localhost:3031/graph`:
+
+```graphql
+{
+  courses(level: "Graduate", topicName: "Engineering") {
+    title
+    instructors { title firstName lastName }
+    topics { name }
+  }
+}
+```
+
+`just psql` opens a shell on the database without the overlay.
+
+## Fetching other catalogues
+
+`just fetch edx` (or `just fetch mit-oll`) downloads a whole Open edX catalogue to
+`data/<site>-courses.ndjson`, archived courses excluded. edx.org takes about half an
+hour. These files do not reach the database yet.
+
+## Data
+
+The scraped catalogue lives in the `postgres_data` volume. `just backup [dir]` writes a
+`pg_dump -Fc` snapshot (default `backups/`). `just nuke` deletes the volume and every
+stored course, and asks first.
