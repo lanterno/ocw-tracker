@@ -22,12 +22,10 @@ issues.
 
 ## Traps
 
-- **Starting the api or the parser empties the database.** `get_db_session()` in
-  `services/parser/database.py` calls `drop_all()` before `create_all()`, and both
-  services call it at import. Uvicorn's `--reload` watches the bind-mounted
-  `services/`, so editing any Python file wipes every table until the next scrape (at
-  most ten minutes) refills them. Do not take a backup or judge the parser by the
-  course count straight after a restart. Tracked as an issue.
+- **A model change does not reach the database by itself.** `create_tables()` only
+  creates missing tables (it used to drop them all on every start, which emptied the
+  catalogue until the next scrape). Changing a column on an existing model needs a
+  migration; there is no migration tool yet, so add one with the first such change.
 - **The scheduler remembers the scraper by container ID**, read once at its own start.
   Recreate the scraper (a rebuild does) and the scheduler never runs it again, silently.
   `just up-detached` force-recreates the scheduler for that reason; after a hand-run

@@ -14,11 +14,13 @@ import time
 import pika
 
 from services.parser.course_parser import parse_course
-from services.parser.database import get_db_session
+from services.parser.database import create_tables, get_db_session
 
 logging.basicConfig(level=logging.INFO, handlers=[logging.StreamHandler()])
 logger = logging.getLogger(__name__)
 
+# The parser is the only writer, so it owns making the tables on a fresh database.
+create_tables()
 session = get_db_session()
 
 

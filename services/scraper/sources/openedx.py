@@ -43,7 +43,7 @@ PAGE_SIZE = 100
 # just stops us waiting serially for 376 of them.
 WORKERS = 4
 
-USER_AGENT = "classophile/0.2 (+https://github.com/lanterno/classophile)"
+USER_AGENT = "classophile/0.2 (+https://github.com/lanterno/ocw-tracker)"
 TIMEOUT = 180
 RETRIES = 3
 

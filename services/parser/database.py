@@ -20,8 +20,17 @@ class Base(DeclarativeBase):
         return data
 
 
+def create_tables():
+    """Create the tables that do not exist yet; never touch the ones that do.
+
+    This used to drop every table first, on every start of the api or the
+    parser (and every uvicorn --reload), so the catalogue was empty until the
+    next scrape refilled it (issue #5). create_all only adds what is missing:
+    a change to an existing model's columns now needs a migration.
+    """
+    Base.metadata.create_all(bind=engine)
+
+
 def get_db_session():
     """Returns an active session"""
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
     return SessionLocal()

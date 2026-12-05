@@ -3,7 +3,7 @@
 FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim AS base
 
 ENV PYTHONUNBUFFERED=true
-LABEL org.opencontainers.image.source="https://github.com/lanterno/classophile"
+LABEL org.opencontainers.image.source="https://github.com/lanterno/ocw-tracker"
 LABEL authors="ahmed.elghareeb@proton.com"
 
 # Create non-root user for improved security

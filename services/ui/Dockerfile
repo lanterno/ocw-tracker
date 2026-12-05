@@ -8,7 +8,7 @@ FROM oven/bun:1 AS bun
 
 FROM node:24-slim AS dev
 
-LABEL org.opencontainers.image.source="https://github.com/lanterno/classophile"
+LABEL org.opencontainers.image.source="https://github.com/lanterno/ocw-tracker"
 
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 

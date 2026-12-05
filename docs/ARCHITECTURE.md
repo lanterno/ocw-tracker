@@ -85,10 +85,10 @@ many-to-many tables. A failed insert rolls the session back, so one bad course c
 poison the ones after it. `description` is `Text`: OCW descriptions run to thousands of
 characters.
 
-There are no migrations. `get_db_session()` in `database.py` runs `drop_all()` and
-`create_all()`, and both the parser and the api call it at import, so starting either
-container empties every table; the next scrape refills them. That is a bug, tracked in
-the issues.
+There are no migrations. The parser calls `create_tables()` (`database.py`) at start,
+which creates the tables a fresh database lacks and leaves existing ones alone; the api
+only opens sessions. A course already stored (by `course_number`) is skipped, not
+updated.
 
 ## API — `services/api/app.py`
 
