@@ -43,9 +43,14 @@ up-detached: _ui-node-modules
     {{compose}} up --detach --force-recreate --no-deps scheduler
     @echo "UI -> {{ui_url}}"
 
-# Stop and remove the containers, keeping the database volume
+# Stop and remove the containers, keeping the database volume. ui and rabbitmq
+# go first with -v: each has an anonymous volume (ui's /app/node_modules,
+# rabbitmq's /var/lib/rabbitmq) that a plain `down` leaves behind, and the next
+# `up` makes a fresh one, so every down/up orphaned ~233 MB. postgres_data is
+# named and untouched.
 [group('stack')]
 down:
+    {{compose}} rm --stop --force -v ui rabbitmq
     {{compose}} down --remove-orphans
 
 # Stop the containers without removing them
