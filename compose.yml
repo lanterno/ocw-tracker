@@ -105,7 +105,9 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     ports:
-      - '6001:6001'
+      # Loopback only: Docker's published ports bypass the host firewall, and the
+      # ingress reaches the UI on localhost.
+      - '127.0.0.1:6001:6001'
     volumes:
       - ./services/ui:/app
       # Anonymous volume so the bind mount above doesn't hide the node_modules
