@@ -13,7 +13,6 @@ export default component$(() => {
             const proto = window.location.protocol;
             const p = window.location.port ? `:${window.location.port}` : '';
             if (h.endsWith('elghareeb.space')) window.location.href = `${proto}//home.elghareeb.space${p}`;
-            else if (h.includes('.nip.io')) window.location.href = `${proto}//dash.${h.split('.').slice(-6).join('.')}${p}`;
             else window.location.href = 'http://localhost:6005';
           }}
           class="btn btn-ghost btn-sm"
