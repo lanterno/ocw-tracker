@@ -44,10 +44,9 @@ label `net.reddec.scheduler.cron=*/10 * * * *` on the scraper service and starts
 container on the cron schedule (standard five fields: `0 0 * * *` would be daily at
 midnight). Keeping the schedule in compose rather than in something like celery beat
 means a cloud deployment changes configuration, not code. The scheduler enumerates
-containers once, at its own start, and remembers the scraper by container ID: a
-recreated scraper is a container it never runs again, which is why `just up-detached`
-force-recreates the scheduler after every `up`. The scraper also runs once whenever the
-stack starts.
+containers once, at its own start, and remembers the scraper by container ID, so a
+recreated scraper needs a recreated scheduler (the trap is in `AGENTS.md`). The scraper
+also runs once whenever the stack starts.
 
 **Sources.** `services/scraper/sources/openedx.py` is a generic Open edX adapter, run by
 hand with `just fetch <site>`. Every Open edX install exposes
@@ -69,11 +68,10 @@ table: adding a platform is adding a row. What to know about that API:
 ## Message bus — RabbitMQ 4
 
 One queue, `courses`, declared **durable** by both the scraper
-(`services/scraper/messaging.py`) and the parser (`services/parser/listener.py`).
-RabbitMQ 4 refuses transient non-exclusive queues, and a queue must be declared the same
-way by every client, so change both or neither. The image is pinned to a major for that
-reason, and its healthcheck uses `check_port_connectivity` rather than `ping`, which
-passes before the AMQP listener accepts connections.
+(`services/scraper/messaging.py`) and the parser (`services/parser/listener.py`); the
+rule that keeps the two identical is in `AGENTS.md`. The healthcheck uses
+`check_port_connectivity` rather than `ping`, which passes before the AMQP listener
+accepts connections.
 
 ## Parser — `services/parser/`
 
@@ -124,11 +122,9 @@ instead. Both bind 6001 with `strictPort`, so the second one fails loudly rather
 drifting to another port.
 
 The container installs dependencies into the image and mounts an anonymous volume over
-`/app/node_modules`, so the bind mount does not hide them. Two consequences: the
-justfile creates `services/ui/node_modules` before `up`, or Docker would create it on
-the host as root; and the volume survives a plain `up`, so after changing `package.json`
-or `bun.lock` run `just rebuild ui`, or the container keeps the old dependency tree with
-no error.
+`/app/node_modules`, so the bind mount does not hide them. The justfile creates
+`services/ui/node_modules` before `up`, or Docker would create it on the host as root;
+the volume also survives a plain `up` (the trap is in `AGENTS.md`).
 
 When the UI starts calling the api, it must do so server-side at
 `http://api:8000/graph`: only 6001 is published, so a browser-side call cannot reach it.

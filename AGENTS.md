@@ -8,10 +8,11 @@ issues.
 
 - **Never run `just nuke` to tidy up.** It deletes the Postgres volume and every stored
   course. `just down` keeps the data.
-- **Only the UI publishes a host port (6001).** Anything else that needs reaching from
-  the host goes in `compose.debug.yml`, bound to `127.0.0.1`: the short `3031:8000`
-  form listens on every interface and would put an unauthenticated playground and a
-  superuser Postgres on the network.
+- **Only the UI publishes a host port, and only on loopback (`127.0.0.1:6001`).**
+  Docker's published ports bypass a host firewall. Anything else that needs reaching
+  from the host goes in `compose.debug.yml`, bound to `127.0.0.1` too: the short
+  `3031:8000` form listens on every interface and would put an unauthenticated
+  playground and a superuser Postgres on the network.
 - **Scheduling stays in compose labels**, not in code: the scraper is a one-shot the
   scheduler starts, never a loop.
 - **Declare the `courses` queue identically everywhere** (durable, in
@@ -23,9 +24,10 @@ issues.
 ## Traps
 
 - **A model change does not reach the database by itself.** `create_tables()` only
-  creates missing tables (it used to drop them all on every start, which emptied the
-  catalogue until the next scrape). Changing a column on an existing model needs a
-  migration; there is no migration tool yet, so add one with the first such change.
+  creates missing tables. Changing a column on an existing model needs a migration;
+  there is no migration tool yet, so add one with the first such change. Never make
+  `create_tables()` drop tables: it runs on every parser start, and that once emptied
+  the catalogue until the next scrape.
 - **The scheduler remembers the scraper by container ID**, read once at its own start.
   Recreate the scraper (a rebuild does) and the scheduler never runs it again, silently.
   `just up-detached` force-recreates the scheduler for that reason; after a hand-run
@@ -34,9 +36,9 @@ issues.
   change to `services/ui/package.json` or `bun.lock`, `just rebuild ui`, or the old
   dependency tree keeps serving with no error.
 - **`just health` is the only honest signal.** A compose stack started with `up -d`
-  looks "up" whatever its containers do. The recipe checks the six long-running
-  containers, that the scraper finished within half an hour, and that at least one
-  course is stored. The scraper is never "running" by design.
+  looks "up" whatever its containers do; `just health` checks the six long-running
+  containers, the scraper's last finish and the course count. The scraper is never
+  "running" by design, so do not add it to the running list.
 - **Images are pinned to a major on purpose**: `rabbitmq:4` (queue durability, above)
   and `postgres:18` (its data lives in a versioned subdirectory, so the volume mounts at
   `/var/lib/postgresql`). Moving either is a migration, not a bump.
