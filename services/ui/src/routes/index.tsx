@@ -18,7 +18,7 @@ export default component$(() => {
           class="btn btn-ghost btn-sm"
         >
           <svg class="home-mark" viewBox="0 0 100 100" width="1.15em" height="1.15em" aria-hidden="true" style={{ verticalAlign: "-0.2em", flex: "none" }}><path d="M8 52 L50 14 L92 52 V92 H8 Z" fill="currentColor"/><path d="M36 92 V66 a14 14 0 0 1 28 0 V92 Z" fill="#ffcf6e"/></svg>
-          <span lang="ar">البيت</span>
+          <span>Voyager</span>
         </a>
       </div>
       <div class="container mx-auto px-4 py-12">
