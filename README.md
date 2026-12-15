@@ -67,5 +67,8 @@ hour. These files do not reach the database yet.
 ## Data
 
 The scraped catalogue lives in the `postgres_data` volume. `just backup [dir]` writes a
-`pg_dump -Fc` snapshot (default `backups/`). `just nuke` deletes the volume and every
+`pg_dump -Fc` snapshot (default `backups/`). To restore one: `pg_restore -U postgres
+-d classophile --clean --if-exists --single-transaction --exit-on-error`, fed through
+`docker compose exec -T postgres`. Without `--clean`, the tables the app made at its
+first start keep the link tables empty, and the page still looks healthy. `just nuke` deletes the volume and every
 stored course, and asks first.
