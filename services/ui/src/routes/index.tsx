@@ -17,7 +17,7 @@ export default component$(() => {
           }}
           class="btn btn-ghost btn-sm"
         >
-          <svg class="home-mark" viewBox="0 0 100 100" width="1.15em" height="1.15em" aria-hidden="true" style={{ verticalAlign: "-0.2em", flex: "none" }}><path d="M8 52 L50 14 L92 52 V92 H8 Z" fill="currentColor"/><path d="M36 92 V66 a14 14 0 0 1 28 0 V92 Z" fill="#ffcf6e"/></svg>
+          <svg class="home-mark" viewBox="9 1 93 93" width="1.15em" height="1.15em" aria-hidden="true" style={{ verticalAlign: "-0.2em", flex: "none" }}><path d="M80 2 L82.4 9.6 L90 12 L82.4 14.4 L80 22 L77.6 14.4 L70 12 L77.6 9.6 Z" fill="#ffcf6e"/><g transform="rotate(30 50 52) translate(50 52) scale(.9) translate(-50 -52)"><path d="M46 50 C32 42 16 38 1 40 C16 26 34 28 46 37 Z M54 37 C66 28 84 26 99 40 C84 38 68 42 54 50 Z M53 52 C55 68 60 82 66 96 C58 88 53 80 50 73 C47 80 42 88 34 96 C40 82 45 68 47 52 Z M50 20 C55 20 57 26 57 32 C57 44 55 54 52 60 L48 60 C45 54 43 44 43 32 C43 26 45 20 50 20 Z M48 21 L50 15.5 L52 21 Z" fill="currentColor"/><ellipse cx="50" cy="27.5" rx="4.2" ry="3.4" fill="#e0763a"/></g></svg>
           <span>Voyager</span>
         </a>
       </div>
