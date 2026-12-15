@@ -201,6 +201,27 @@ backup dir="backups":
     {{compose}} exec -T postgres pg_dump --username postgres --dbname classophile -Fc \
         > "{{dir}}/classophile-$(date -u +%Y%m%dT%H%M%SZ).dump"
 
+# A dump on stdin. It goes into a new database, which then takes the old one's name:
+# loaded over tables that exist, the link tables stay empty with no page showing it,
+# and this way the old one may be damaged. It is kept under another name; the swap
+# is refused while something is connected to it.
+[group('data')]
+[doc('Replace the catalogue with a dump: just restore < <file>.dump')]
+restore:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    {{compose}} up --detach --wait postgres </dev/null
+    psql() { {{compose}} exec -T --env PGOPTIONS="--client-min-messages=warning" postgres psql --username postgres --dbname postgres -qX --set ON_ERROR_STOP=1 "$@" </dev/null; }
+    before="classophile_before_$(date -u +%Y%m%dt%H%M%Sz)"
+    trap 'psql -c "DROP DATABASE IF EXISTS classophile_restore" || true' EXIT
+    psql -c "DROP DATABASE IF EXISTS classophile_restore" -c "CREATE DATABASE classophile_restore"
+    {{compose}} exec -T postgres pg_restore --username postgres --dbname classophile_restore \
+        --single-transaction --exit-on-error
+    psql --single-transaction -c "ALTER DATABASE classophile RENAME TO $before" \
+        -c "ALTER DATABASE classophile_restore RENAME TO classophile"
+    echo "what was there before is the database $before in the same postgres; when you no longer want it:"
+    echo "  docker compose exec postgres dropdb --username postgres $before"
+
 # ------------------------------------------------------------------- ui ---
 
 # Install the UI dependencies on the host (for editor tooling and `just ui-dev`)

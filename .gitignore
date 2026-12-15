@@ -159,3 +159,6 @@ data/
 
 # crash dumps from the dev server
 core.*
+
+# just backup
+backups/
