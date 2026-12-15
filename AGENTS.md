@@ -1,8 +1,12 @@
 # AGENTS.md
 
+**What it is for:** one catalogue of the free and open courses scattered over many sites, so
+that a person can find the one to take. **Where it is heading:** more than one source under
+one data model, then search and filters, then a page that shows real courses. Today it has
+one source and the page is a mock-up. The order is in the GitHub issues.
+
 Rules, traps and a code map for whoever edits Classophile next. `README.md` says how to
-run it; `docs/ARCHITECTURE.md` says how the pieces fit. Open work is in the GitHub
-issues.
+run it; `docs/ARCHITECTURE.md` says how the pieces fit.
 
 ## Rules
 
